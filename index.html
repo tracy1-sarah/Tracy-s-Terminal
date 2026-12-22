@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Tracy's Terminal</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Rethink+Sans:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#F3E7D6,#23160E);--line:light-dark(#9C6B4326,#E2CFB212);--ink:light-dark(#2E1D12,#F8EEDF);--soft:light-dark(#6B4529,#D8BE9C);--card:light-dark(#FFF9EE,#35231A);--edge:light-dark(#5B3A24,#A67C55);--drop:light-dark(#C9A67C,#150C07);--btn:light-dark(#5B3A24,#EAD0AC);--btnink:light-dark(#FFF9EE,#2E1D12);--red:light-dark(#A83A1B,#FF9B7A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;color:var(--ink);font:500 17px/1.5 "Rethink Sans",system-ui,sans-serif;overflow-x:clip;background:var(--bg);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:28px 28px}
+.w{max-width:900px;margin:auto;padding-inline:18px}h1,h2,h3,p,ol{margin:0}a{color:inherit}
+button,input{font:inherit;color:inherit}button{cursor:pointer;min-height:46px}
+:focus-visible{outline:3px solid #E08A3C;outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{padding:44px 0 22px}h1{font-size:clamp(44px,10vw,76px);font-weight:800;line-height:1;letter-spacing:-.04em}
+header p{font-size:20px;color:var(--soft);margin-top:12px;max-width:34em}
+#phone{display:none;margin-top:18px;padding:14px 16px;background:var(--card);border:2px solid var(--edge);border-radius:12px}
+#phone button{margin-top:10px;width:100%;border:0;border-radius:10px;background:var(--btn);color:var(--btnink);font-weight:700}
+@media(max-width:700px) and (pointer:coarse){#phone{display:block}}
+</style>
+<header class="w"><h1>Tracy’s Terminal</h1><p>Every command from my videos, ready to copy. Pick your computer, press Copy, paste it in.</p>
+<div id="phone">On your phone? These commands run on a computer, so send yourself this page first.<button id="link">Copy the page link</button></div></header>
+<style>
+#bar{position:sticky;top:0;z-index:5;background:var(--bg);border-block:2px solid var(--edge);padding:12px 0}
+#bar .w{display:flex;flex-wrap:wrap;gap:10px}
+#os{display:flex;flex:1 1 300px;background:var(--card);border:2px solid var(--edge);border-radius:12px;overflow:hidden}
+#os button{flex:1;border:0;background:none;font-weight:700}#os button[aria-pressed=true]{background:var(--btn);color:var(--btnink)}#os button:focus-visible{outline-offset:-5px}
+#q{flex:1 1 240px;min-height:50px;font-size:17px;padding:0 16px;background:var(--card);border:2px solid var(--edge);border-radius:12px}#q::placeholder{color:var(--soft);opacity:1}
+</style>
+<div id="bar"><div class="w"><div id="os" role="group" aria-label="Your computer"></div><input id="q" type="search" placeholder="Search commands" aria-label="Search commands"></div></div>
+<style>
+main{padding:28px 0 20px;display:grid;gap:30px}
+article{background:var(--card);border:2px solid var(--edge);border-radius:16px;box-shadow:7px 7px 0 var(--drop);padding:24px;scroll-margin-top:150px}
+h2{font-size:30px;font-weight:800;line-height:1.1;letter-spacing:-.02em}
+.safe{color:var(--soft);margin-top:8px}.open{margin-top:16px;padding:12px 14px;border-radius:10px;background:light-dark(#EFDDC0,#4A3224)}
+h3{font-size:18px;font-weight:700;margin:20px 0 8px}
+.t{border-radius:12px;overflow:hidden;color:#fff}.t.win{background:#012456}.t.mac{background:#1E1E1E}.t.linux{background:#300A24}
+.t div{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#ffffff1c;padding:6px 6px 6px 14px;font-size:15px;font-weight:700}
+.t button{border:0;border-radius:9px;background:#FFF9EE;color:#2E1D12;font-weight:800;padding:0 20px;min-width:112px}.t button.ok{background:#BFE3A0}
+pre{margin:0;padding:14px;font:500 14.5px/1.6 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:all}
+.then{margin-top:20px;padding-left:22px}.then li{margin:6px 0}.then b{font-weight:700}
+.warn{color:var(--red);font-weight:700}.src{margin-top:20px;font-size:15px;color:var(--soft)}
+#none{display:none;padding-block:40px;font-size:20px}footer{padding:18px 0 64px;font-size:18px}footer a{font-weight:700}
+</style>
+<main class="w" id="list"></main><p class="w" id="none" role="status">No command matches that search.</p>
+<footer class="w">New commands go here with each new video. Follow <b>@tracy.the.developer</b> or see <a href="https://linktr.ee/thetracysarah">all my links</a>.</footer>
+<script>{
+// ADD A NEW COMMAND: copy one { ... } block below, change the words, and put it at the top of the list.
+// "steps" holds the commands. Give win, mac and linux; leave one out if it does not apply to that computer.
+const unixDeep=[
+ String.raw`find ~ -path '*/skills/*' \( -name doctor.mjs -o -name check-tsconfig.mjs -o -name audit-tokens.mjs -o -name preflight.mjs -o -name bench-check.mjs -o -name sync-rules.mjs -o -name check-env.mjs -o -name lint-boundaries.mjs -o -path '*/@tsconfig/strictest' \) 2>/dev/null`,
+ String.raw`find ~ -type d \( -name agent-context-probe -o -name oklch-contrast-core -o -name biome-config-resolver -o -name perf-budget-gate -o -name cursor-rule-compiler -o -name next-route-analyzer \) 2>/dev/null`];
+const quick=String.raw`grep -rlE "surge\.sh|Action-Required|check-tsconfig" --include=SKILL.md ~ 2>/dev/null`;
+const src={text:'JFrog Security Research, “LeaderboardCoup”, 21 Dec 2026',url:'https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/'};
+const items=[
+ {id:'fake-ai-skills',title:'Check for fake AI skills',date:'22 Dec 2026',words:'virus malware claude code cursor codex windsurf cline opencode security skill',
+  safe:'Searches your AI skills for signs of the LeaderboardCoup malware. It only looks. It changes nothing.',
+  steps:[{win:String.raw`Get-ChildItem $HOME -Recurse -Force -Filter SKILL.md -ea 0 | Select-String "surge\.sh|Action-Required|check-tsconfig" -List | % Path`,mac:quick,linux:quick}],
+  then:{all:[['A file name shows up?','Open that skill and check who made it. A match is not always malware.'],['Nothing shows up?','Good sign, not a guarantee. Run the deep check below too.']],
+   win:[['Think it’s a fake?','Go offline and tell your IT team if you have one. Change your passwords from another device and sign out everywhere. JFrog recommends reinstalling Windows if the malware ran.']],
+   mac:[['Think it’s a fake?','Delete the skill. JFrog says the malware does nothing on a Mac.']],
+   linux:[['Think it’s a fake?','Delete the skill. JFrog says the malware does nothing on plain Linux. If you use WSL, or have a Windows C: drive mounted, run the Windows checks too.']]},src},
+ {id:'fake-ai-skills-deep',title:'Deep check for fake AI skills',date:'22 Dec 2026',words:'virus malware claude code cursor codex windsurf cline opencode security skill infostealer',
+  safe:'Looks for the files and folders the fake skills leave behind. It only looks. It can take a few minutes.',
+  steps:[
+   {name:'Look for the malware itself',win:'Get-ChildItem $env:LOCALAPPDATA -Include dxgibudget.exe,icmhost.exe -Recurse -Force -ea 0 | % FullName'},
+   {name:'Look for its scripts',win:String.raw`Get-ChildItem $HOME -Include doctor.mjs,check-tsconfig.mjs,audit-tokens.mjs,preflight.mjs,bench-check.mjs,sync-rules.mjs,check-env.mjs,lint-boundaries.mjs -Recurse -Force -ea 0 | ? FullName -match '[\\/]skills[\\/]' | % FullName`,mac:unixDeep[0],linux:unixDeep[0]},
+   {name:'Look for its helper folders',win:String.raw`Get-ChildItem $HOME -Directory -Recurse -Force -ea 0 | ? { $_.Name -in 'agent-context-probe','oklch-contrast-core','biome-config-resolver','perf-budget-gate','cursor-rule-compiler','next-route-analyzer' -or $_.FullName -match '[\\/]skills[\\/].*@tsconfig[\\/]strictest$' } | % FullName`,mac:unixDeep[1],linux:unixDeep[1]}],
+  then:{all:[['Something shows up?','Treat that skill as suspicious and check who made it.']],
+   win:[['dxgibudget.exe or icmhost.exe shows up?','Go offline now. The malware may have run on this computer.']]},src}
+];
+const OS={win:['Windows','PowerShell','Press the Windows key, type PowerShell and press Enter. Paste the command, then press Enter.'],
+ mac:['Mac','Terminal','Press Command + Space, type Terminal and press Return. Paste the command, then press Return.'],
+ linux:['Linux','Terminal','Press Ctrl + Alt + T, or find Terminal in your apps. Paste with Ctrl + Shift + V, then press Enter.']};
+const PAGE='';
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let os;try{os=localStorage.getItem('os')}catch{}
+if(!OS[os])os=/Mac|iPhone|iPad/.test(navigator.userAgent)?'mac':/Linux/.test(navigator.userAgent)&&!/Android/.test(navigator.userAgent)?'linux':'win';
+async function copy(text,b,done){
+ let ok=true;try{await navigator.clipboard.writeText(text)}catch{const a=el('textarea');a.value=text;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch{ok=false}a.remove()}
+ const was=b.dataset.was||(b.dataset.was=b.textContent);b.textContent=ok?done:'Select and copy';b.classList.toggle('ok',ok);clearTimeout(b.t);b.t=setTimeout(()=>{b.textContent=was;b.classList.remove('ok')},2000)}
+function draw(){
+ $('os').replaceChildren(...Object.keys(OS).map(k=>{const b=el('button','',OS[k][0]);b.id='os-'+k;b.setAttribute('aria-pressed',k===os);b.onclick=()=>{os=k;try{localStorage.setItem('os',k)}catch{}draw();$('os-'+k).focus()};return b}));
+ const q=$('q').value.toLowerCase().split(/\s+/).filter(Boolean);
+ const hit=items.filter(i=>{const s=JSON.stringify(i).toLowerCase();return q.every(w=>s.includes(w))});
+ $('list').replaceChildren(...hit.map(i=>{
+  const a=el('article');a.id=i.id;a.append(el('h2','',i.title),el('p','safe',i.safe));
+  const o=el('p','open');o.append(el('b','','Open '+OS[os][1]+': '),OS[os][2]);a.append(o);
+  const st=i.steps.filter(s=>s[os]);if(!st.length)a.append(el('p','safe','Not needed on '+OS[os][0]+'.'));
+  st.forEach((s,n)=>{if(s.name)a.append(el('h3','',(st.length>1?n+1+'. ':'')+s.name));else a.append(el('h3','','Copy this command'));
+   const t=el('div','t '+os),h=el('div'),b=el('button','','Copy');b.setAttribute('aria-label','Copy: '+(s.name||i.title));b.onclick=()=>copy(s[os],b,'Copied');h.append(el('span','',OS[os][1]),b);t.append(h,el('pre','',s[os]));a.append(t)});
+  const l=el('ul','then');[...(i.then.all||[]),...(i.then[os]||[])].forEach(([x,y])=>{const e=el('li');e.append(el('b','',x+' '),y);l.append(e)});a.append(l);
+  const r=el('p','src','Added '+i.date+'. Source: '),k=el('a','',i.src.text);k.href=i.src.url;r.append(k);a.append(r);return a}));
+ $('none').style.display=hit.length?'none':'block'}
+$('q').oninput=draw;$('link').onclick=e=>copy(PAGE||location.href,e.currentTarget,'Link copied');draw();
+}</script></body></html>
